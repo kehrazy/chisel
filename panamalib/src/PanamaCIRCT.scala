@@ -388,7 +388,7 @@ class PanamaCIRCT {
     options: CirctFirtoolFirtoolOptions,
     module:  MlirModule
   ) = MlirLogicalResult(
-    CAPI.circtFirtoolPopulateCHIRRTLToLowFIRRTL(arena, pm.get, options.get)
+    CAPI.circtFirtoolPopulateCHIRRTLToLowFIRRTL(arena, pm.get, options.get, module.get)
   )
 
   def circtFirtoolPopulateLowFIRRTLToHW(
@@ -396,7 +396,7 @@ class PanamaCIRCT {
     options:       CirctFirtoolFirtoolOptions,
     inputFilename: String
   ) = MlirLogicalResult(
-    CAPI.circtFirtoolPopulateLowFIRRTLToHW(arena, pm.get, options.get, newString(inputFilename).get)
+    CAPI.circtFirtoolPopulateLowFIRRTLToHW(arena, pm.get, options.get)
   )
 
   def circtFirtoolPopulateHWToSV(pm: MlirPassManager, options: CirctFirtoolFirtoolOptions) = MlirLogicalResult(
@@ -857,8 +857,8 @@ sealed abstract class FIRRTLConvention(val value: Int) extends ForeignType[Int] 
   private[panamalib] val sizeof = 4 // FIXME: jextract doesn't export type for C enum
 }
 object FIRRTLConvention {
-  final case object Internal extends FIRRTLConvention(value = CAPI.FIRRTL_CONVENTION_INTERNAL())
-  final case object Scalarized extends FIRRTLConvention(value = CAPI.FIRRTL_CONVENTION_SCALARIZED())
+  case object Internal extends FIRRTLConvention(value = CAPI.FIRRTL_CONVENTION_INTERNAL())
+  case object Scalarized extends FIRRTLConvention(value = CAPI.FIRRTL_CONVENTION_SCALARIZED())
 }
 
 sealed abstract class FIRRTLNameKind(val value: Int) extends ForeignType[Int] {
@@ -866,8 +866,8 @@ sealed abstract class FIRRTLNameKind(val value: Int) extends ForeignType[Int] {
   private[panamalib] val sizeof = 4 // FIXME: jextract doesn't export type for C enum
 }
 object FIRRTLNameKind {
-  final case object DroppableName extends FIRRTLNameKind(value = CAPI.FIRRTL_NAME_KIND_DROPPABLE_NAME())
-  final case object InterestingName extends FIRRTLNameKind(value = CAPI.FIRRTL_NAME_KIND_INTERESTING_NAME())
+  case object DroppableName extends FIRRTLNameKind(value = CAPI.FIRRTL_NAME_KIND_DROPPABLE_NAME())
+  case object InterestingName extends FIRRTLNameKind(value = CAPI.FIRRTL_NAME_KIND_INTERESTING_NAME())
 }
 
 sealed abstract class FIRRTLDirection(val value: Int) extends ForeignType[Int] {
@@ -875,8 +875,8 @@ sealed abstract class FIRRTLDirection(val value: Int) extends ForeignType[Int] {
   private[panamalib] val sizeof = 4 // FIXME: jextract doesn't export type for C enum
 }
 object FIRRTLDirection {
-  final case object In extends FIRRTLDirection(value = CAPI.FIRRTL_DIRECTION_IN())
-  final case object Out extends FIRRTLDirection(value = CAPI.FIRRTL_DIRECTION_OUT())
+  case object In extends FIRRTLDirection(value = CAPI.FIRRTL_DIRECTION_IN())
+  case object Out extends FIRRTLDirection(value = CAPI.FIRRTL_DIRECTION_OUT())
 }
 
 sealed abstract class FIRRTLRUW(val value: Int) extends ForeignType[Int] {
@@ -884,9 +884,9 @@ sealed abstract class FIRRTLRUW(val value: Int) extends ForeignType[Int] {
   private[panamalib] val sizeof = 4 // FIXME: jextract doesn't export type for C enum
 }
 object FIRRTLRUW {
-  final case object Undefined extends FIRRTLRUW(value = CAPI.FIRRTL_RUW_UNDEFINED())
-  final case object Old extends FIRRTLRUW(value = CAPI.FIRRTL_RUW_OLD())
-  final case object New extends FIRRTLRUW(value = CAPI.FIRRTL_RUW_NEW())
+  case object Undefined extends FIRRTLRUW(value = CAPI.FIRRTL_RUW_UNDEFINED())
+  case object Old extends FIRRTLRUW(value = CAPI.FIRRTL_RUW_OLD())
+  case object New extends FIRRTLRUW(value = CAPI.FIRRTL_RUW_NEW())
 }
 
 sealed abstract class FIRRTLMemDir(val value: Int) extends ForeignType[Int] {
@@ -894,10 +894,10 @@ sealed abstract class FIRRTLMemDir(val value: Int) extends ForeignType[Int] {
   private[panamalib] val sizeof = 4 // FIXME: jextract doesn't export type for C enum
 }
 object FIRRTLMemDir {
-  final case object Infer extends FIRRTLMemDir(value = CAPI.FIRRTL_MEM_DIR_INFER())
-  final case object Read extends FIRRTLMemDir(value = CAPI.FIRRTL_MEM_DIR_READ())
-  final case object Write extends FIRRTLMemDir(value = CAPI.FIRRTL_MEM_DIR_WRITE())
-  final case object ReadWrite extends FIRRTLMemDir(value = CAPI.FIRRTL_MEM_DIR_READ_WRITE())
+  case object Infer extends FIRRTLMemDir(value = CAPI.FIRRTL_MEM_DIR_INFER())
+  case object Read extends FIRRTLMemDir(value = CAPI.FIRRTL_MEM_DIR_READ())
+  case object Write extends FIRRTLMemDir(value = CAPI.FIRRTL_MEM_DIR_WRITE())
+  case object ReadWrite extends FIRRTLMemDir(value = CAPI.FIRRTL_MEM_DIR_READ_WRITE())
 }
 
 sealed class CirctFirtoolPreserveAggregateMode(val value: Int) extends ForeignType[Int] {
@@ -905,13 +905,13 @@ sealed class CirctFirtoolPreserveAggregateMode(val value: Int) extends ForeignTy
   private[panamalib] val sizeof = 4 // FIXME: jextract doesn't export type for C enum
 }
 object CirctFirtoolPreserveAggregateMode {
-  final case object None
+  case object None
       extends CirctFirtoolPreserveAggregateMode(value = CAPI.CIRCT_FIRTOOL_PRESERVE_AGGREGATE_MODE_NONE())
-  final case object OneDimVec
+  case object OneDimVec
       extends CirctFirtoolPreserveAggregateMode(value = CAPI.CIRCT_FIRTOOL_PRESERVE_AGGREGATE_MODE_ONE_DIM_VEC())
-  final case object Vec
+  case object Vec
       extends CirctFirtoolPreserveAggregateMode(value = CAPI.CIRCT_FIRTOOL_PRESERVE_AGGREGATE_MODE_VEC())
-  final case object All
+  case object All
       extends CirctFirtoolPreserveAggregateMode(value = CAPI.CIRCT_FIRTOOL_PRESERVE_AGGREGATE_MODE_ALL())
 }
 
@@ -920,12 +920,12 @@ sealed class CirctFirtoolPreserveValuesMode(val value: Int) extends ForeignType[
   private[panamalib] val sizeof = 4 // FIXME: jextract doesn't export type for C enum
 }
 object CirctFirtoolPreserveValuesMode {
-  final case object Strip
+  case object Strip
       extends CirctFirtoolPreserveValuesMode(value = CAPI.CIRCT_FIRTOOL_PRESERVE_VALUES_MODE_STRIP())
-  final case object None extends CirctFirtoolPreserveValuesMode(value = CAPI.CIRCT_FIRTOOL_PRESERVE_VALUES_MODE_NONE())
-  final case object Named
+  case object None extends CirctFirtoolPreserveValuesMode(value = CAPI.CIRCT_FIRTOOL_PRESERVE_VALUES_MODE_NONE())
+  case object Named
       extends CirctFirtoolPreserveValuesMode(value = CAPI.CIRCT_FIRTOOL_PRESERVE_VALUES_MODE_NAMED())
-  final case object All extends CirctFirtoolPreserveValuesMode(value = CAPI.CIRCT_FIRTOOL_PRESERVE_VALUES_MODE_ALL())
+  case object All extends CirctFirtoolPreserveValuesMode(value = CAPI.CIRCT_FIRTOOL_PRESERVE_VALUES_MODE_ALL())
 }
 
 sealed class CirctFirtoolBuildMode(val value: Int) extends ForeignType[Int] {
@@ -933,9 +933,9 @@ sealed class CirctFirtoolBuildMode(val value: Int) extends ForeignType[Int] {
   private[panamalib] val sizeof = 4 // FIXME: jextract doesn't export type for C enum
 }
 object CirctFirtoolBuildMode {
-  final case object Default extends CirctFirtoolBuildMode(value = CAPI.CIRCT_FIRTOOL_BUILD_MODE_DEFAULT())
-  final case object Debug extends CirctFirtoolBuildMode(value = CAPI.CIRCT_FIRTOOL_BUILD_MODE_DEBUG())
-  final case object Release extends CirctFirtoolBuildMode(value = CAPI.CIRCT_FIRTOOL_BUILD_MODE_RELEASE())
+  case object Default extends CirctFirtoolBuildMode(value = CAPI.CIRCT_FIRTOOL_BUILD_MODE_DEFAULT())
+  case object Debug extends CirctFirtoolBuildMode(value = CAPI.CIRCT_FIRTOOL_BUILD_MODE_DEBUG())
+  case object Release extends CirctFirtoolBuildMode(value = CAPI.CIRCT_FIRTOOL_BUILD_MODE_RELEASE())
 }
 
 sealed class CirctFirtoolRandomKind(val value: Int) extends ForeignType[Int] {
@@ -943,10 +943,10 @@ sealed class CirctFirtoolRandomKind(val value: Int) extends ForeignType[Int] {
   private[panamalib] val sizeof = 4 // FIXME: jextract doesn't export type for C enum
 }
 object CirctFirtoolRandomKind {
-  final case object None extends CirctFirtoolRandomKind(value = CAPI.CIRCT_FIRTOOL_RANDOM_KIND_NONE())
-  final case object Mem extends CirctFirtoolRandomKind(value = CAPI.CIRCT_FIRTOOL_RANDOM_KIND_MEM())
-  final case object Reg extends CirctFirtoolRandomKind(value = CAPI.CIRCT_FIRTOOL_RANDOM_KIND_REG())
-  final case object All extends CirctFirtoolRandomKind(value = CAPI.CIRCT_FIRTOOL_RANDOM_KIND_ALL())
+  case object None extends CirctFirtoolRandomKind(value = CAPI.CIRCT_FIRTOOL_RANDOM_KIND_NONE())
+  case object Mem extends CirctFirtoolRandomKind(value = CAPI.CIRCT_FIRTOOL_RANDOM_KIND_MEM())
+  case object Reg extends CirctFirtoolRandomKind(value = CAPI.CIRCT_FIRTOOL_RANDOM_KIND_REG())
+  case object All extends CirctFirtoolRandomKind(value = CAPI.CIRCT_FIRTOOL_RANDOM_KIND_ALL())
 }
 
 sealed class CirctFirtoolCompanionMode(val value: Int) extends ForeignType[Int] {
@@ -954,10 +954,10 @@ sealed class CirctFirtoolCompanionMode(val value: Int) extends ForeignType[Int] 
   private[panamalib] val sizeof = 4 // FIXME: jextract doesn't export type for C enum
 }
 object CirctFirtoolCompanionMode {
-  final case object Bind extends CirctFirtoolCompanionMode(value = CAPI.CIRCT_FIRTOOL_COMPANION_MODE_BIND())
-  final case object Instantiate
+  case object Bind extends CirctFirtoolCompanionMode(value = CAPI.CIRCT_FIRTOOL_COMPANION_MODE_BIND())
+  case object Instantiate
       extends CirctFirtoolCompanionMode(value = CAPI.CIRCT_FIRTOOL_COMPANION_MODE_INSTANTIATE())
-  final case object Drop extends CirctFirtoolCompanionMode(value = CAPI.CIRCT_FIRTOOL_COMPANION_MODE_DROP())
+  case object Drop extends CirctFirtoolCompanionMode(value = CAPI.CIRCT_FIRTOOL_COMPANION_MODE_DROP())
 }
 
 sealed class CirctFirtoolVerificationFlavor(val value: Int) extends ForeignType[Int] {
@@ -965,10 +965,10 @@ sealed class CirctFirtoolVerificationFlavor(val value: Int) extends ForeignType[
   private[panamalib] val sizeof = 4 // FIXME: jextract doesn't export type for C enum
 }
 object CirctFirtoolVerificationFlavor {
-  final case object None extends CirctFirtoolVerificationFlavor(value = CAPI.CIRCT_FIRTOOL_VERIFICATION_FLAVOR_NONE())
-  final case object IfElseFatal
+  case object None extends CirctFirtoolVerificationFlavor(value = CAPI.CIRCT_FIRTOOL_VERIFICATION_FLAVOR_NONE())
+  case object IfElseFatal
       extends CirctFirtoolVerificationFlavor(value = CAPI.CIRCT_FIRTOOL_VERIFICATION_FLAVOR_IF_ELSE_FATAL())
-  final case object Immediate
+  case object Immediate
       extends CirctFirtoolVerificationFlavor(value = CAPI.CIRCT_FIRTOOL_VERIFICATION_FLAVOR_IMMEDIATE())
-  final case object Sva extends CirctFirtoolVerificationFlavor(value = CAPI.CIRCT_FIRTOOL_VERIFICATION_FLAVOR_SVA())
+  case object Sva extends CirctFirtoolVerificationFlavor(value = CAPI.CIRCT_FIRTOOL_VERIFICATION_FLAVOR_SVA())
 }
