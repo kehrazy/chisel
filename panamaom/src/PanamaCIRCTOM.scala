@@ -92,10 +92,10 @@ abstract class PanamaCIRCTOMEvaluatorValue {
   override def toString: String = {
     this match {
       case v: PanamaCIRCTOMEvaluatorValuePath      => s"path{${v.toString}}"
-      case v: PanamaCIRCTOMEvaluatorValueList      => s"[ ${v.elements.map(_.toString).mkString(", ")} ]"
+      case v: PanamaCIRCTOMEvaluatorValueList      => s"[ ${v.elements().map(_.toString).mkString(", ")} ]"
       case v: PanamaCIRCTOMEvaluatorValuePrimitive => s"prim{${v.toString}}"
       case v: PanamaCIRCTOMEvaluatorValueObject =>
-        val subfields = v.fieldNames
+        val subfields = v.fieldNames()
           .map(name => (name, v.field(name)))
           .map { case (name, value) => s".$name => { ${value.toString} }" }
           .mkString(", ")
@@ -222,7 +222,7 @@ class PanamaCIRCTOMEvaluatorValueObject private[chisel3] (val circt: PanamaCIRCT
   }
 
   def foreachField(f: (String, PanamaCIRCTOMEvaluatorValue) => Unit): Unit = {
-    fieldNames.map { name =>
+    fieldNames().map { name =>
       f(name, field(name))
     }
   }
