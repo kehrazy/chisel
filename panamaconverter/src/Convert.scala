@@ -10,6 +10,7 @@ import firrtl.AnnotationSeq
 import firrtl.annotations.NoTargetAnnotation
 import firrtl.options.internal.WriteableCircuitAnnotation
 import firrtl.options.{Dependency, Phase}
+import firrtl.annoSeqToSeq
 import firrtl.seqToAnnoSeq
 
 case class PanamaCIRCTConverterAnnotation(converter: PanamaCIRCTConverter) extends NoTargetAnnotation
