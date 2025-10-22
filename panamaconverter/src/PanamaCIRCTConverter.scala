@@ -395,7 +395,7 @@ class PanamaCIRCTConverter(val circt: PanamaCIRCT, fos: Option[FirtoolOptions], 
           enclosure match {
             case enclosure: BlackBox => Reference.BlackBoxIO(enclosure)
             case enclosure =>
-              val index = enclosure.getChiselPorts.indexWhere(_._2 == data)
+              val index = enclosure.getChiselPorts(srcInfo).indexWhere(_._2 == data)
               assert(index >= 0, s"can't find port '$data' from '$enclosure'")
 
               val value = if (enclosure.name != firCtx.currentModuleName) {
@@ -826,10 +826,10 @@ class PanamaCIRCTConverter(val circt: PanamaCIRCT, fos: Option[FirtoolOptions], 
 
     sealed trait Flow
     object Flow {
-      final case object None extends Flow
-      final case object Source extends Flow
-      final case object Sink extends Flow
-      final case object Duplex extends Flow
+      case object None extends Flow
+      case object Source extends Flow
+      case object Sink extends Flow
+      case object Duplex extends Flow
     }
 
     def swapFlow(flow: Flow): Flow = flow match {
@@ -912,9 +912,9 @@ class PanamaCIRCTConverter(val circt: PanamaCIRCT, fos: Option[FirtoolOptions], 
 
     sealed trait PortKind
     object PortKind {
-      final case object Read extends PortKind
-      final case object Write extends PortKind
-      final case object ReadWrite extends PortKind
+      case object Read extends PortKind
+      case object Write extends PortKind
+      case object ReadWrite extends PortKind
     }
 
     def getAddressWidth(depth: BigInt): Int = {
