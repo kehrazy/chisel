@@ -65,8 +65,8 @@ You can compile everything with (note this includes the CIRCT Panama bindings so
 ```
 
 Note that this is a custom command.
-Typical Mill docs will suggest `./mill __.compile` to compile everything, but this does not currently work due to the
-work-in-progress addition of Scala 3 support.
+Typical Mill docs will suggest `./mill __.compile` to compile everything.
+Chisel supports both Scala 2.13 and Scala 3.3 cross-compilation.
 
 Most testing can be done on just the Chisel build unit:
 ```sh
