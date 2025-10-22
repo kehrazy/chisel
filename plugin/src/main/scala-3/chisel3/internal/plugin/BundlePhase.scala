@@ -60,44 +60,46 @@ object BundleHelpers {
     val primaryConstructorOpt = Option(template.constr)
     val paramAccessors = record.symbol.primaryConstructor.paramSymss.flatten
 
-    if (primaryConstructorOpt.isEmpty) {
-      report.warning("Unable to determine primary constructor!", record.sourcePos)
-      return None
+    primaryConstructorOpt match {
+      case None =>
+        report.warning("Unable to determine primary constructor!", record.sourcePos)
+        None
+      case Some(constructor) =>
+        val paramLookup: Map[String, Symbol] =
+          paramAccessors.map(sym => sym.name.toString -> sym).toMap
+
+        val symAccessorMap: Map[Names.Name, Symbol] =
+          record.symbol.asClass.paramAccessors.map(param => param.name -> param).toMap
+
+        if (constructor.symbol.is(Flags.Private)) {
+          val msg = "Private bundle constructors cannot automatically be cloned, try making it package private"
+          report.error(msg, constructor.srcPos)
+          None
+        } else {
+          // Check for private constructor parameters
+          val hasPrivateParam = constructor.termParamss.exists(_.exists { param =>
+            symAccessorMap.get(param.name).exists(_.is(Flags.Private))
+          })
+
+          if (hasPrivateParam) {
+            report.warning("Private Bundle constructor parameters render the constructor uncloneable", constructor.sourcePos)
+            None
+          } else {
+            Some(constructor.termParamss.map(_.map { case vp =>
+              val p: Symbol = paramLookup(vp.name.toString)
+              val select = tpd.Select(thiz, p.name)
+              val cloned: tpd.Tree =
+                if (ChiselTypeHelpers.isData(vp.tpt.tpe))
+                  cloneTypeFull(select)
+                else select
+              if (vp.tpt.tpe.isRepeatedParam)
+                tpd.SeqLiteral(List(cloned), cloned)
+              else
+                cloned
+            }))
+          }
+        }
     }
-
-    val constructor = primaryConstructorOpt.get
-    val paramLookup: Map[String, Symbol] =
-      paramAccessors.map(sym => sym.name.toString -> sym).toMap
-
-    val symAccessorMap: Map[Names.Name, Symbol] =
-      record.symbol.asClass.paramAccessors.map(param => param.name -> param).toMap
-
-    if (constructor.symbol.is(Flags.Private)) {
-      val msg = "Private bundle constructors cannot automatically be cloned, try making it package private"
-      report.error(msg, constructor.srcPos)
-      return None
-    }
-
-    constructor.termParamss.foreach(_.foreach {
-      case param if symAccessorMap(param.name).is(Flags.Private) =>
-        report
-          .warning("Private Bundle constructor parameters render the constructor uncloneable", constructor.sourcePos)
-        return None
-      case _ =>
-    })
-
-    Some(constructor.termParamss.map(_.map { case vp =>
-      val p: Symbol = paramLookup(vp.name.toString)
-      val select = tpd.Select(thiz, p.name)
-      val cloned: tpd.Tree =
-        if (ChiselTypeHelpers.isData(vp.tpt.tpe))
-          cloneTypeFull(select)
-        else select
-      if (vp.tpt.tpe.isRepeatedParam)
-        tpd.SeqLiteral(List(cloned), cloned)
-      else
-        cloned
-    }))
   }
 
   private def makeVector(values: List[tpd.Tree])(using Context): tpd.Tree = {

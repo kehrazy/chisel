@@ -55,11 +55,11 @@ object v extends Module {
         chisel(ver).test,
         firrtl.cross(ver).test,
         svsim.cross(ver).test,
+        `integration-tests`.cross(ver).test,
         unipublish
       )
     } ++ scalaCrossVersions.filterNot(isScala3(_)).flatMap { ver2 =>
       Seq(
-        `integration-tests`.cross(ver2).test,
         lit.utility.cross(ver2),
         panamaconverter.cross(ver2),
         panamalib.cross(ver2),
